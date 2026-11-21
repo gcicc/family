@@ -6,7 +6,8 @@
 docs/ is what the gcicc/family Pages repo serves: family-nav.js (registry inlined),
 index.html (a plain list of the sites) and, if family.json has an "author" block,
 docs/<slug>/index.html: the "More from the author" page, the one stable address every
-card and booklet links to. Items with an empty url are held back.
+card and booklet links to. Items with an empty url are held back. If author.sections has a
+"telemetrx" key, every live site in ../suite-nav/suite.json is added there as a tile.
 If family.json has a "bristol_preview" block with an access_email, src/bristol/ (the public
 "virtual multi-generational living" brochure for the gated Bristol model) is copied to
 docs/bristol/ with that address filled into its Apply buttons.
@@ -26,6 +27,20 @@ REGISTRY = ROOT / "family.json"
 SRC = ROOT / "src" / "family-nav.js"
 DIST = ROOT / "docs"
 SITE_KEYS = {"id", "name", "url", "purpose", "live", "gated"}
+# TELEMETRx registry: its live sites are promoted on the author page, one tile each,
+# under the section key "telemetrx" (heading set in family.json author.sections).
+SUITE = ROOT.parent / "suite-nav" / "suite.json"
+
+
+def suite_items() -> list[dict]:
+    if not SUITE.exists():
+        return []
+    suite = json.loads(SUITE.read_text(encoding="utf-8"))
+    return [
+        {"name": s["name"], "kind": s["group"], "url": s["url"], "blurb": s["purpose"],
+         "section": "telemetrx"}
+        for s in suite["sections"] if s.get("live")
+    ]
 
 
 def validate(reg: dict) -> list[str]:
@@ -119,6 +134,8 @@ def build_author(reg: dict, home: str) -> tuple[int, list[str]]:
     """Write docs/<slug>/index.html from reg["author"]; items without a url wait."""
     page = reg["author"]
     ready = [i for i in page["items"] if i["url"]]
+    if "telemetrx" in page["sections"]:
+        ready += suite_items()
     waiting = [i["name"] for i in page["items"] if not i["url"]]
 
     def tile(i: dict) -> str:
