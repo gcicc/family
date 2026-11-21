@@ -82,11 +82,39 @@
         "section": "new"
       },
       {
-        "name": "Dueling Piano for Beginners",
+        "name": "Dueling Piano for Beginners, Volume 1",
         "kind": "PDF",
-        "url": "",
-        "blurb": "Five songbooks of chord charts, all five volumes.",
-        "note": "Paste Greg's anyone-with-link Dropbox link to the share/ folder.",
+        "url": "https://www.dropbox.com/scl/fi/9kdf6a646v9kfihfvz1se/Dueling-Piano-for-Beginners-Volume-1.pdf?rlkey=mimvr347ewil6ct7q7bk8qxcn&dl=0",
+        "blurb": "The first of five songbooks of chord charts for the piano bar.",
+        "note": "One item per volume; URLs match dueling-piano-for-beginners/content/qr-links.csv (Greg, 2026-11-21).",
+        "section": "new"
+      },
+      {
+        "name": "Dueling Piano for Beginners, Volume 2",
+        "kind": "PDF",
+        "url": "https://www.dropbox.com/scl/fi/7j2jk9qbm5h3hnwibhey7/Dueling-Piano-for-Beginners-Volume-2.pdf?rlkey=bgg6mm9hekav3tdfdf2w0q1yu&dl=0",
+        "blurb": "The second songbook of chord charts.",
+        "section": "new"
+      },
+      {
+        "name": "Dueling Piano for Beginners, Volume 3",
+        "kind": "PDF",
+        "url": "https://www.dropbox.com/scl/fi/padwsmsxdw0c4sz5101ph/Dueling-Piano-for-Beginners-Volume-3.pdf?rlkey=l1rtwc0c4tiazx35zdqw3xmy2&dl=0",
+        "blurb": "The third songbook of chord charts.",
+        "section": "new"
+      },
+      {
+        "name": "Dueling Piano for Beginners, Volume 4",
+        "kind": "PDF",
+        "url": "https://www.dropbox.com/scl/fi/v97gqbqbtqgzsw5uy24bc/Dueling-Piano-for-Beginners-Volume-4.pdf?rlkey=n04ql5p7dlkkn65whabrjfj3h&dl=0",
+        "blurb": "The fourth songbook of chord charts.",
+        "section": "new"
+      },
+      {
+        "name": "Dueling Piano for Beginners, Volume 5",
+        "kind": "PDF",
+        "url": "https://www.dropbox.com/scl/fi/ox59yc2s5dfox69uxohqb/Dueling-Piano-for-Beginners-Volume-5.pdf?rlkey=wa8hh2tv7ubkh50rk7u41saep&dl=0",
+        "blurb": "The fifth songbook, closing on Take Me to the Pilot.",
         "section": "new"
       },
       {
