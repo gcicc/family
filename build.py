@@ -77,6 +77,11 @@ def build(reg: dict) -> None:
             {k: s[k] for k in ("id", "name", "url", "purpose", "live", "gated")}
             for s in reg["sites"]
         ],
+        # Linking rule (Greg, 2026-11-27): family sites link to each other AND to the
+        # non-family (TELEMETRx) sites; TELEMETRx sites link only among themselves.
+        # So the family bar carries every live TELEMETRx site, read from suite.json.
+        "nonfamily": [{"name": i["name"], "url": i["url"], "purpose": i["blurb"]}
+                      for i in suite_items()],
     }
     js = SRC.read_text(encoding="utf-8").replace(
         "__REGISTRY__", json.dumps(public, ensure_ascii=False)

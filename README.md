@@ -13,6 +13,12 @@ docs/                what the gcicc/family Pages repo serves (generated, do not 
 
 ## Sites
 
+**Linking rule (Greg, 2026-11-27).** Sites partition into family and non-family. Family sites link
+to each other *and* to the non-family (TELEMETRx) sites; non-family sites link only to non-family.
+So the bar has two groups: "More from the family" (live `sites` in `family.json`) and "Greg's
+other sites" (every live section in `../suite-nav/suite.json`, read at build time). TELEMETRx's own
+chrome never lists family sites. Keystone reaches the bar through suite.json, not a hand entry.
+
 | id | Carries the bar | Linked to | Note |
 |---|---|---|---|
 | foxy-females | yes | yes | `02-Maintain/foxy-females/docs/index.html` |
@@ -22,7 +28,6 @@ docs/                what the gcicc/family Pages repo serves (generated, do not 
 | breath-and-elements | yes | yes | `02-Maintain/breath-and-elements/index.html` |
 | yoga | yes, with top strip | yes | `02-Maintain/yoga/yoga.qmd`, `include-in-header` |
 | astrology | yes, with top strip | yes | `02-Maintain/astrology/styles/header.html` |
-| keystone-apps | **no** | yes | Listed at Greg's request (2026-11-27); Keystone itself stays on TELEMETRx. |
 
 ## Add a site
 

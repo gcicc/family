@@ -27,17 +27,28 @@
       "ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px}" +
       "a{color:#efe6d6;text-decoration:none;border-bottom:1px solid rgba(239,230,214,.35)}" +
       "a:hover,a:focus-visible{color:#fff;border-bottom-color:#c9a24a;outline:none}" +
-      ".lock{font-size:11px;color:#b8ad99;margin-left:4px}";
+      ".lock{font-size:11px;color:#b8ad99;margin-left:4px}" +
+      ".lbl2{margin-top:12px}";
 
-    var html = '<style>' + css + '</style><nav aria-label="' + esc(REG.network) + '">' +
-      '<span class="lbl">More from the family</span><ul>';
-    others.forEach(function (s) {
+    root.innerHTML = '<style>' + css + '</style><nav aria-label="' + esc(REG.network) + '">' +
+      '<span class="lbl">More from the family</span>' + links(others) + nonFamily() + '</nav>';
+    document.body.appendChild(host);
+    if (wantTop) renderTop(others, css);
+  }
+
+  function links(items) {
+    var html = '<ul>';
+    items.forEach(function (s) {
       html += '<li><a href="' + esc(s.url) + '" title="' + esc(s.purpose) + '">' + esc(s.name) + '</a>' +
         (s.gated ? '<span class="lock" title="Family sign-in required">(sign-in)</span>' : '') + '</li>';
     });
-    root.innerHTML = html + '</ul></nav>';
-    document.body.appendChild(host);
-    if (wantTop) renderTop(others, css);
+    return html + '</ul>';
+  }
+
+  // Family sites also link to the non-family (TELEMETRx) sites; never the reverse.
+  function nonFamily() {
+    var nf = REG.nonfamily || [];
+    return nf.length ? '<span class="lbl lbl2">Greg’s other sites</span>' + links(nf) : '';
   }
 
   // Compact strip at the top: one line, the same links behind a tap.
@@ -54,13 +65,10 @@
       "summary::-webkit-details-marker{display:none}" +
       "summary::after{content:'\\25BE';margin-left:6px}" +
       "details[open] summary::after{content:'\\25B4'}" +
-      "details ul{justify-content:flex-start;padding:4px 0 8px}";
-    var html = '<style>' + css + '</style><details><summary>More from the family</summary><ul>';
-    others.forEach(function (s) {
-      html += '<li><a href="' + esc(s.url) + '" title="' + esc(s.purpose) + '">' + esc(s.name) + '</a>' +
-        (s.gated ? '<span class="lock" title="Family sign-in required">(sign-in)</span>' : '') + '</li>';
-    });
-    root.innerHTML = html + '</ul></details>';
+      "details ul{justify-content:flex-start;padding:4px 0 8px}" +
+      "details .lbl2{margin-top:6px}";
+    root.innerHTML = '<style>' + css + '</style><details><summary>More from the family</summary>' +
+      links(others) + nonFamily() + '</details>';
     document.body.insertBefore(host, document.body.firstChild);
   }
 
