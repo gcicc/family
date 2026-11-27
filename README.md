@@ -28,6 +28,8 @@ docs/                what the gcicc/family Pages repo serves (generated, do not 
    ```html
    <script src="https://gcicc.github.io/family/family-nav.js" data-site="<id>" defer></script>
    ```
+   For a long page, add `data-top="1"` to also get a compact, collapsible strip at the top
+   (yoga and astrology use it; their pages run 10,000 to 140,000 px on a phone).
 4. Flip `live: true`, rebuild, publish. Every other site shows the new link on its next page
    load; none is rebuilt.
 
