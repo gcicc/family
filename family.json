@@ -44,6 +44,14 @@
       "gated": false
     },
     {
+      "id": "astrology",
+      "name": "Astrology, Sourced",
+      "url": "https://gcicc.github.io/astrology/",
+      "purpose": "Run a chart, and see where the element-tally doctrine first appears in print",
+      "live": true,
+      "gated": false
+    },
+    {
       "id": "bristol",
       "name": "Bristol",
       "url": "https://bristol-family.pages.dev/",
@@ -161,6 +169,13 @@
         "kind": "Website",
         "url": "https://gcicc.github.io/yoga/",
         "blurb": "Which yoga ideas are old and which are recent, traced to where each first appears in print.",
+        "section": "new"
+      },
+      {
+        "name": "Astrology, Sourced",
+        "kind": "Website",
+        "url": "https://gcicc.github.io/astrology/",
+        "blurb": "Run a chart, and trace the four-element tally back to where it first appears in print.",
         "section": "new"
       },
       {
