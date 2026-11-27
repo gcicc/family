@@ -36,6 +36,14 @@
       "gated": false
     },
     {
+      "id": "yoga",
+      "name": "Yoga, Sourced",
+      "url": "https://gcicc.github.io/yoga/",
+      "purpose": "Which yoga ideas are old, which are recent, and where each one first appears",
+      "live": true,
+      "gated": false
+    },
+    {
       "id": "bristol",
       "name": "Bristol",
       "url": "https://bristol-family.pages.dev/",
@@ -146,6 +154,13 @@
         "kind": "Website",
         "url": "https://gcicc.github.io/breath-and-elements/",
         "blurb": "Breath, the four elements and yoga, one card at a time.",
+        "section": "new"
+      },
+      {
+        "name": "Yoga, Sourced",
+        "kind": "Website",
+        "url": "https://gcicc.github.io/yoga/",
+        "blurb": "Which yoga ideas are old and which are recent, traced to where each first appears in print.",
         "section": "new"
       },
       {
