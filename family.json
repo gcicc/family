@@ -52,6 +52,15 @@
       "gated": false
     },
     {
+      "id": "keystone-apps",
+      "name": "Keystone apps",
+      "url": "https://gcicc.github.io/keystone-apps/",
+      "purpose": "Phone apps to help you flourish: habits, breath, focus",
+      "live": true,
+      "gated": false,
+      "note": "Listed in the bar at Greg's request (2026-11-27). Keystone itself stays on TELEMETRx and does not carry the family bar."
+    },
+    {
       "id": "bristol",
       "name": "Bristol",
       "url": "https://bristol-family.pages.dev/",
