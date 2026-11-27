@@ -19,6 +19,10 @@ docs/                what the gcicc/family Pages repo serves (generated, do not 
 | trump-corpus | yes | yes | `02-Maintain/trump/site/_quarto.yml`, `include-in-header` |
 | bristol | **no** | yes, marked "(sign-in)" | Fullscreen 3D world; a bar would interfere. Behind Cloudflare Access. |
 | dads80th | not yet | no (`live: false`) | Offline (repo private, Pages off). Greg will revisit and upgrade it. |
+| breath-and-elements | yes | yes | `02-Maintain/breath-and-elements/index.html` |
+| yoga | yes, with top strip | yes | `02-Maintain/yoga/yoga.qmd`, `include-in-header` |
+| astrology | yes, with top strip | yes | `02-Maintain/astrology/styles/header.html` |
+| keystone-apps | **no** | yes | Listed at Greg's request (2026-11-27); Keystone itself stays on TELEMETRx. |
 
 ## Add a site
 
