@@ -5,11 +5,11 @@
     {
       "id": "dads80th",
       "name": "This Is Your Life, Vic",
-      "url": "https://gcicc.github.io/dads80th/",
+      "url": "https://dads80th.pages.dev/",
       "purpose": "Dad's 80th birthday biography",
-      "live": false,
-      "gated": false,
-      "note": "Offline: repo private, Pages off. Greg will revisit and upgrade it; flip live to true when it serves 200."
+      "live": true,
+      "gated": true,
+      "note": "Cloudflare Pages behind the shared family password (2026-11-29); source repo stays private. Deploy: gated_deploy.py --gate password."
     },
     {
       "id": "foxy-females",
@@ -58,7 +58,7 @@
       "purpose": "3D model of Bristol, PA",
       "live": true,
       "gated": true,
-      "note": "Behind Cloudflare Access; a visitor gets in only once their email is on the Family policy allow-list."
+      "note": "Behind the shared family password (Pages secret FAMILY_PASSWORD), since 2026-11-29; it replaced the Cloudflare Access email allow-list."
     },
     {
       "id": "where-math-goes",

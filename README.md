@@ -23,8 +23,8 @@ chrome never lists family sites. Keystone reaches the bar through suite.json, no
 |---|---|---|---|
 | foxy-females | yes | yes | `02-Maintain/foxy-females/docs/index.html` |
 | trump-corpus | yes | yes | `02-Maintain/trump/site/_quarto.yml`, `include-in-header` |
-| bristol | **no** | yes, marked "(sign-in)" | Fullscreen 3D world; a bar would interfere. Behind Cloudflare Access. |
-| dads80th | not yet | no (`live: false`) | Offline (repo private, Pages off). Greg will revisit and upgrade it. |
+| bristol | **no** | yes, marked "(sign-in)" | Fullscreen 3D world; a bar would interfere. Behind the shared family password. |
+| dads80th | yes (top strip) | yes, marked "(sign-in)" | Cloudflare Pages `dads80th.pages.dev` behind the shared family password; source repo private. |
 | breath-and-elements | yes | yes | `02-Maintain/breath-and-elements/index.html` |
 | yoga | yes, with top strip | yes | `02-Maintain/yoga/yoga.qmd`, `include-in-header` |
 | astrology | yes, with top strip | yes | `02-Maintain/astrology/styles/header.html` |
@@ -47,10 +47,11 @@ chrome never lists family sites. Keystone reaches the bar through suite.json, no
 ## What keeps this current
 
 - `family.json` is the single list. A site going offline: set `live: false`, rebuild, publish.
-- **dads80th:** when it is upgraded and public again, add the script tag (Quarto book:
-  `include-in-header` in `_quarto.yml`), flip `live: true`, rebuild, publish.
-- **bristol:** the link is shown now, but family get in only once their emails are on the
-  Cloudflare Access "Family" policy (parked item in `02-Areas/bristol/bristol-model/next-steps.md`).
+- **dads80th:** render the book (`qrender.py 02-Maintain/dads80th`), then
+  `python gated_deploy.py --project dads80th --dir ../../02-Maintain/dads80th/_book --gate password`.
+- **Shared family password (2026-11-29):** Bristol and dads80th use one password, the Pages
+  secret `FAMILY_PASSWORD` on each project, checked by `password_worker.js`. Runbook:
+  `GATED-SITES.md`. AJ's Shell stays on the Access email allow-list.
 
 ## More from the author (`docs/more/`)
 
@@ -67,6 +68,6 @@ Never change the slug: it is printed on paper.
 Public front door for the gated Bristol model: https://gcicc.github.io/family/bristol/.
 Source in `src/bristol/` (page + screenshots); `build.py` copies it to `docs/bristol/` and fills
 the Apply buttons with `bristol_preview.access_email` from `family.json` (CORTEX Gmail). No
-address, no page. Approving an applicant: add their email to the Cloudflare Access "Family"
-policy, then reply with `src/bristol/ACCESS-REPLY.md` (not copied to docs). The page names
+address, no page. Approving an applicant: reply with `src/bristol/ACCESS-REPLY.md` (not copied
+to docs), typing the family password into the reply by hand. The page names
 no one and leaves out the unit number and the viewshed report.
