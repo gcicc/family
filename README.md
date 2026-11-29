@@ -29,6 +29,7 @@ chrome never lists family sites. Keystone reaches the bar through suite.json, no
 | yoga | yes, with top strip | yes | `02-Maintain/yoga/yoga.qmd`, `include-in-header` |
 | astrology | yes, with top strip | yes | `02-Maintain/astrology/styles/header.html` |
 | where-math-goes | yes | yes | `04-Personal/Family/Richie/build.py` writes `site/index.html` |
+| vesper-9000 | yes | yes | `04-Personal/Family/Jessie/vesper-9000/site/index.html` (hand-written, no build) |
 
 ## Add a site
 

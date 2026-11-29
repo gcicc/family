@@ -67,6 +67,14 @@
       "purpose": "Where math can take you: jobs, courses, schools and scholarships",
       "live": true,
       "gated": false
+    },
+    {
+      "id": "vesper-9000",
+      "name": "Vesper-9000",
+      "url": "https://gcicc.github.io/vesper-9000/",
+      "purpose": "Uncle Greg's parody gothic wedding planner, now with superintelligence",
+      "live": true,
+      "gated": false
     }
   ],
   "author": {
