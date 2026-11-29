@@ -59,6 +59,14 @@
       "live": true,
       "gated": true,
       "note": "Behind Cloudflare Access; a visitor gets in only once their email is on the Family policy allow-list."
+    },
+    {
+      "id": "where-math-goes",
+      "name": "Where Math Goes",
+      "url": "https://gcicc.github.io/where-math-goes/",
+      "purpose": "Where math can take you: jobs, courses, schools and scholarships",
+      "live": true,
+      "gated": false
     }
   ],
   "author": {
