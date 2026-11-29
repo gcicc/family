@@ -28,6 +28,7 @@ chrome never lists family sites. Keystone reaches the bar through suite.json, no
 | breath-and-elements | yes | yes | `02-Maintain/breath-and-elements/index.html` |
 | yoga | yes, with top strip | yes | `02-Maintain/yoga/yoga.qmd`, `include-in-header` |
 | astrology | yes, with top strip | yes | `02-Maintain/astrology/styles/header.html` |
+| where-math-goes | yes | yes | `04-Personal/Family/Richie/build.py` writes `site/index.html` |
 
 ## Add a site
 
