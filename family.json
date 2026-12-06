@@ -93,6 +93,15 @@
       "purpose": "Uncle Greg's parody gothic wedding planner, now with superintelligence",
       "live": true,
       "gated": false
+    },
+    {
+      "id": "jersey-getaway",
+      "name": "Tweeter and the Monkey Man",
+      "url": "https://gcicc.github.io/family/jersey-getaway/",
+      "purpose": "A one-player Jersey getaway game, after the Traveling Wilburys song",
+      "live": true,
+      "gated": false,
+      "note": "Source: src/jersey-getaway/ (hand-written). One-player copy of the Jersey Getaway artifact; play with friends needs claude.ai and stays there."
     }
   ],
   "author": {
@@ -182,6 +191,13 @@
         "url": "https://www.dropbox.com/scl/fi/a170wwim2g8l1s625kphb/combined.pdf?rlkey=i4pun9zv8aogrxyy1rh2b3c69&dl=0",
         "blurb": "A still life to paint, in two versions, after the painting and with the plush cat: an underdrawing, a colour-by-number sheet, and every picture at full page.",
         "note": "Dropbox link to 05-Archive/completed/cat-still-life/combined.pdf (archived 2026-11-26; the link follows the file); rebuilding the PDF in place keeps the link current (Greg, 2026-11-21).",
+        "section": "new"
+      },
+      {
+        "name": "Tweeter and the Monkey Man",
+        "kind": "Game",
+        "url": "https://gcicc.github.io/family/jersey-getaway/",
+        "blurb": "A Jersey getaway game, after the Traveling Wilburys song. Run for the bridge, or play the cop, Jan or Bill.",
         "section": "new"
       },
       {

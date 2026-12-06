@@ -11,6 +11,7 @@ card and booklet links to; it carries the Family Shelf bar. Items with an empty 
 If family.json has a "bristol_preview" block with an access_email, src/bristol/ (the public
 "virtual multi-generational living" brochure for the gated Bristol model) is copied to
 docs/bristol/ with that address filled into its Apply buttons.
+src/jersey-getaway/ (a one-page game) is copied to docs/jersey-getaway/ as is.
 """
 
 from __future__ import annotations
@@ -217,6 +218,8 @@ def main() -> int:
             for name in waiting:
                 print(f"  waiting for a url: {name}")
         print(build_bristol_preview(reg))
+        shutil.copytree(ROOT / "src" / "jersey-getaway", DIST / "jersey-getaway", dirs_exist_ok=True)
+        print("wrote docs/jersey-getaway/")
     return 0
 
 

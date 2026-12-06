@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jersey Getaway</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600&display=swap">
+<style>
+/* VOICE: a late-night road-trip crime game, wry and quick
+   IDEA: a cop's case file pinned over a New Jersey road map
+   PICTURE: the map board itself, tokens moving town to town
+   COLOUR and TYPE: stone paper, ink, highway orange; teal cop; Anton + Barlow
+   LAYOUT: one phone column: status, role card, map, actions, case file */
+:root{color-scheme:light dark;--bg:light-dark(#ECEAE4,#1C1B19);--card:light-dark(#FFFFFF,#272623);--ink:light-dark(#16161A,#EEEBE4);--mute:light-dark(#55545A,#A8A49C);--road:light-dark(#B4B0A6,#55524C);--acc:light-dark(#C2410C,#FB923C);--accInk:light-dark(#FFFFFF,#1C1B19);--cop:light-dark(#0F766E,#2DD4BF);--jan:light-dark(#6D28D9,#C4B5FD);--bill:light-dark(#57534E,#D6D3D1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:16px 14px 48px}
+h1{font:400 clamp(34px,10vw,48px)/1.02 Anton,Impact,sans-serif;text-transform:uppercase;margin:6px 0 4px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--acc);display:block}
+h2{font:400 22px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;margin:0 0 8px}
+p{margin:0 0 10px}.mute{color:var(--mute)}.small{font-size:14px}
+.card{background:var(--card);border:2px solid var(--ink);padding:14px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.btn.on{outline:3px solid var(--acc);outline-offset:2px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input{font:16px Barlow,sans-serif;min-height:44px;padding:8px 10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);text-transform:uppercase;width:8em}
+.bar{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px;align-items:center}
+.chip{display:inline-block;border:2px solid currentColor;padding:2px 8px;font-size:14px;font-weight:600}
+.turn{background:var(--acc);color:var(--accInk);border:0;padding:10px 14px;font-weight:600;margin:10px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;margin-top:8px}
+.stat{border:1px solid var(--road);padding:6px 8px}.stat b{display:block;font:400 22px Anton,sans-serif}
+.map{position:relative;border:2px solid var(--ink);background:var(--card);margin:12px 0}
+.map svg{display:block;width:100%;height:auto}
+.log{list-style:none;padding:0;margin:0;font-size:15px}.log li{padding:6px 0;border-top:1px solid var(--road)}
+.log .r{font-weight:600;color:var(--mute);margin-right:6px}
+.seat{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--road)}
+.end{border-color:var(--acc);border-width:3px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;color:var(--mute);padding:0 10px 10px}
+@media (prefers-reduced-motion:no-preference){.pulse{animation:p 1.2s ease-in-out infinite}@keyframes p{50%{opacity:.35}}}
+</style>
+<meta name="description" content="A one-player Jersey getaway game, after the Traveling Wilburys song">
+<script src="https://gcicc.github.io/family/family-nav.js" data-site="jersey-getaway" defer></script>
+</head>
+<body>
+<main id="app"><h1>Tweeter and the <em>Monkey Man</em></h1><p class="mute">Loading…</p></main>
+<script>
+{
+const N={factory:[70,120,'Old factory'],hoboken:[290,40,'Hoboken'],newark:[180,62,'Newark'],rahway:[190,150,'Rahway Prison'],mansion:[300,150,'Mansion'],turnpike:[100,212,'Turnpike'],thunder:[240,238,'Thunder Road'],trenton:[48,290,'Trenton'],asbury:[300,292,'Asbury Park'],hwy99:[160,312,'Highway 99'],pines:[210,392,'Pine Barrens'],camden:[60,402,'Camden'],atlantic:[296,424,'Atlantic City'],bridge:[140,458,'River bridge']};
+const E=['hoboken-newark','hoboken-mansion','newark-factory','newark-rahway','factory-turnpike','factory-trenton','rahway-turnpike','rahway-mansion','mansion-thunder','mansion-asbury','turnpike-thunder','turnpike-trenton','turnpike-hwy99','thunder-hwy99','thunder-asbury','trenton-hwy99','trenton-camden','hwy99-pines','asbury-atlantic','pines-atlantic','pines-camden','pines-bridge','camden-bridge'];
+const ADJ={};for(const k in N)ADJ[k]=[];for(const e of E){const[a,b]=e.split('-');ADJ[a].push(b);ADJ[b].push(a)}
+const DEAL=new Set(['factory','hoboken','asbury','camden','atlantic']),GAS=new Set(['newark','trenton','asbury','atlantic']);
+const ORDER=['fug','jan','bill','cop'],ROLES=['tweeter','monkey','cop','jan','bill'];
+const RN={tweeter:'Tweeter',monkey:'The Monkey Man',cop:'The undercover cop',jan:'Jan',bill:'Bill',fug:'Tweeter and the Monkey Man'};
+const ROLE_BLURB={tweeter:'Drives the getaway car. Moves in secret with the Monkey Man.',monkey:'Makes the deals. Can ditch Tweeter at the bridge.',cop:'Hunts the pair from clues, tips and leads.',jan:'The cop’s sister. Secretly loyal to someone.',bill:'Racketeer. Sells to anyone who pays.'};
+const LOY={brother:'Your brother, the cop',lover:'The Monkey Man',herself:'Herself'};
+const MAXR=15,NEED=8,SOLO_NEED=5;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nm=k=>N[k]?N[k][2]:'?';
+const rnd=n=>Math.floor(Math.random()*n);
+
+function path(a,b,block){block=block||new Set();const prev={[a]:null},q=[a];while(q.length){const c=q.shift();if(c===b)break;for(const n of ADJ[c])if(!(n in prev)&&!block.has(n)){prev[n]=c;q.push(n)}}if(!(b in prev))return null;const p=[];let c=b;while(c!==null){p.unshift(c);c=prev[c]}return p}
+function dist(a,b){const p=path(a,b);return p?p.length-1:99}
+
+function newGame(seats,host){return{v:1,status:'lobby',host,rev:0,round:1,phase:'fug',seats,
+ fug:{loc:'factory',gas:4,cash:2,plates:0,gun:false,trail:[]},
+ cop:{loc:'hoboken',heat:0,cash:4,skip:0,rb:null,rbUsed:0,tips:[],leads:[],leadR:0},
+ jan:{loyalty:['brother','lover','herself'][rnd(3)],cash:0,knows:null,cover:0,gunUsed:false},
+ bill:{loc:'mansion',cash:0},clues:[],log:[{r:1,to:'all',m:'Tweeter and the Monkey Man are hard up for cash. The undercover cop is watching.'}],result:null}}
+
+function log(s,to,m){s.log.push({r:s.round,to,m});if(s.log.length>70)s.log.splice(0,s.log.length-70)}
+function clue(s,loc,m){s.clues.push({r:s.round,loc});if(s.clues.length>30)s.clues.shift();log(s,'all',m)}
+const fugBot=s=>s.seats.tweeter==='bot'&&s.seats.monkey==='bot';
+function isBotPhase(s){return s.status==='play'&&(s.phase==='fug'?fugBot(s):s.seats[s.phase]==='bot')}
+function rbAvail(s){return Math.min(2,Math.floor(s.cop.heat/2))-s.cop.rbUsed}
+function blocked(s){return s.cop.rb?new Set([s.cop.rb.loc]):new Set()}
+function driveTargets(s){const b=blocked(s);return ADJ[s.fug.loc].filter(n=>!b.has(n))}
+function wheelTargets(s){const b=blocked(s),out=new Set();for(const a of ADJ[s.fug.loc]){if(b.has(a)||a===s.cop.loc)continue;for(const c of ADJ[a])if(c!==s.fug.loc&&!b.has(c)&&!ADJ[s.fug.loc].includes(c))out.add(c)}return[...out]}
+function copTargets(s){const out=new Set();for(const a of ADJ[s.cop.loc]){if(a!=='bridge')out.add(a);if(s.cop.heat>=4)for(const c of ADJ[a])if(c!=='bridge'&&c!==s.cop.loc)out.add(c)}return[...out]}
+
+function advance(s){for(let g=0;g<8;g++){const i=ORDER.indexOf(s.phase);if(i===3){s.round++;if(s.round>MAXR){end(s,'time');return}if(s.cop.rb&&s.round>s.cop.rb.until){log(s,'all','The roadblock at '+nm(s.cop.rb.loc)+' is lifted.');s.cop.rb=null}s.phase='fug'}else s.phase=ORDER[i+1];if(s.phase==='cop'&&s.cop.skip>0){s.cop.skip--;log(s,'all','The undercover cop is out of action this round.');continue}return}}
+function fugEnd(s){const f=s.fug;f.trail.push({r:s.round,loc:f.loc});if(f.trail.length>20)f.trail.shift();if(f.gas===0&&!GAS.has(f.loc)&&s.bill.loc!==f.loc)clue(s,f.loc,'A car out of gas is stranded at '+nm(f.loc)+'.');advance(s)}
+function encounter(s){if(s.fug.gun){s.fug.gun=false;s.cop.skip=1;s.cop.heat++;clue(s,s.fug.loc,'The undercover cop was found tied to a tree at '+nm(s.fug.loc)+'.');return}end(s,'caught')}
+function end(s,reason){s.status='over';const w=new Set();const L=s.jan.loyalty;let text;
+ if(reason==='escape'){w.add('tweeter');w.add('monkey');if(L==='lover')w.add('jan');text='They made it over the river bridge with $'+s.fug.cash+'k. Jersey never saw them again.'}
+ else if(reason==='betray'){w.add('monkey');if(L==='lover')w.add('jan');text='On the river bridge the Monkey Man used Tweeter as a shield and got away alone.'}
+ else{w.add('cop');if(L==='brother')w.add('jan');text=reason==='caught'?'The undercover cop cornered them at '+nm(s.fug.loc)+'.':'Fifteen rounds and every road out of Jersey is sealed. The cop wins.'}
+ if(s.bill.cash>=7)w.add('bill');if(L==='herself'&&s.jan.cash>=5)w.add('jan');
+ s.result={reason,winners:[...w],text};log(s,'all',text)}
+
+function act(s,a){const f=s.fug,C=s.cop,J=s.jan,B=s.bill,ph=s.phase;
+ if(s.status!=='play')return'The game is not running.';
+ if(ph==='fug'){
+  if(a.t==='buy'){if(B.loc!==f.loc)return'Bill is not here.';const price={gas:1,plates:2,gun:3}[a.item];if(f.cash<price)return'Not enough cash.';if(a.item==='gas'){if(f.gas>=6)return'Tank is full.';f.gas=Math.min(6,f.gas+2)}else if(a.item==='plates')f.plates++;else{if(f.gun)return'You already have one.';f.gun=true}f.cash-=price;B.cash+=price;log(s,'fug','Bill sold you '+({gas:'two gas',plates:'fake plates',gun:'a gun'}[a.item])+' for $'+price+'k.');log(s,'bill','You sold the fugitives '+({gas:'gas',plates:'fake plates',gun:'a gun'}[a.item])+'. (+$'+price+'k)');return null}
+  if(a.t==='drive'){if(!driveTargets(s).includes(a.to))return'Can’t drive there.';if(f.gas<1)return'Out of gas.';f.gas--;f.loc=a.to;log(s,'fug','You drove to '+nm(a.to)+'.');if(f.loc===C.loc){encounter(s);if(s.status!=='play')return null}fugEnd(s);return null}
+  if(a.t==='wheel'){if(!wheelTargets(s).includes(a.to))return'Can’t reach that.';if(f.gas<2)return'Need 2 gas.';f.gas-=2;f.loc=a.to;if(rnd(6)===0){const l=Math.min(2,f.cash);f.cash-=l;clue(s,f.loc,'Tires squealing: a crash reported near '+nm(f.loc)+'.');log(s,'fug','Tweeter floored it and crashed near '+nm(f.loc)+'. Lost $'+l+'k.')}else log(s,'fug','Tweeter floored it to '+nm(f.loc)+'.');if(f.loc===C.loc){encounter(s);if(s.status!=='play')return null}fugEnd(s);return null}
+  if(a.t==='deal'){if(!DEAL.has(f.loc))return'No buyers here.';const g=2+rnd(3);f.cash+=g;log(s,'fug','A deal at '+nm(f.loc)+'. (+$'+g+'k)');if(f.plates>0){f.plates--;log(s,'fug','The fake plates kept it quiet.')}else if(J.cover>0){J.cover--;log(s,'fug','Jan covered for you.')}else clue(s,f.loc,'A deal went down at '+nm(f.loc)+'.');fugEnd(s);return null}
+  if(a.t==='fill'){if(!GAS.has(f.loc))return'No gas station here.';const n=Math.min(6-f.gas,f.cash);if(n<1)return'Can’t buy gas.';f.gas+=n;f.cash-=n;log(s,'fug','Filled up: +'+n+' gas for $'+n+'k.');fugEnd(s);return null}
+  if(a.t==='lie'){log(s,'fug','You lay low at '+nm(f.loc)+'.');fugEnd(s);return null}
+  if(a.t==='escape'){if(f.loc!=='bridge'||f.cash<NEED)return'Need $'+NEED+'k at the bridge.';end(s,'escape');return null}
+  if(a.t==='betray'){if(f.loc!=='bridge'||f.cash<SOLO_NEED)return'Need $'+SOLO_NEED+'k at the bridge.';end(s,'betray');return null}
+ }
+ if(ph==='jan'){
+  if(a.t==='call'){J.knows={loc:f.loc,r:s.round};log(s,'jan','Secret call with the Monkey Man: they’re at '+nm(f.loc)+'.');log(s,'fug','Jan called. She knows where you are.');advance(s);return null}
+  if(a.t==='tip'){if(!N[a.to])return'Pick a place.';C.tips.push({r:s.round,loc:a.to});J.cash++;log(s,'cop','Tip from Jan: they’re at '+nm(a.to)+'.');log(s,'jan','You told your brother: '+nm(a.to)+'. (+$1k informant fee)');advance(s);return null}
+  if(a.t==='cover'){J.cover=1;log(s,'fug','Jan says she’ll cover your next deal.');log(s,'jan','You’ll cover their next deal.');advance(s);return null}
+  if(a.t==='gun'){if(J.gunUsed)return'Already used.';J.gunUsed=true;J.revealed=true;
+   if(J.loyalty==='lover'){C.skip=2;C.heat++;log(s,'all','Jan took a gun out of the drawer. She’s with the Monkey Man. The cop is out of action for two rounds.')}
+   else if(J.loyalty==='brother'){f.gas=Math.max(0,f.gas-2);clue(s,f.loc,'Jan took a gun out of the drawer. She’s with her brother, and she led him to '+nm(f.loc)+'. They lost 2 gas.')}
+   else{const t=Math.floor(f.cash/2);f.cash-=t;J.cash+=t;log(s,'all','Jan took a gun out of the drawer. She’s only out for herself, and walked off with $'+t+'k of their money.')}
+   advance(s);return null}
+  if(a.t==='quiet'){log(s,'jan','You kept quiet.');advance(s);return null}
+ }
+ if(ph==='bill'){
+  if(a.t==='bmove'){if(a.to!==B.loc&&!ADJ[B.loc].includes(a.to))return'Too far.';B.loc=a.to;log(s,'all','Bill set up shop at '+nm(a.to)+'.');advance(s);return null}
+  if(a.t==='rumor'){if(B.cash<1)return'Rumors cost $1k.';if(!N[a.to])return'Pick a place.';B.cash--;clue(s,a.to,'A deal went down at '+nm(a.to)+'.');log(s,'bill','You planted a rumor at '+nm(a.to)+'. (−$1k)');advance(s);return null}
+ }
+ if(ph==='cop'){
+  if(a.t==='lead'){if(C.cash<2)return'Leads cost $2k.';if(C.leadR===s.round)return'One lead a round.';const t=[...f.trail].reverse().find(x=>x.r<s.round);if(!t)return'Bill has nothing yet.';C.cash-=2;B.cash+=2;C.leadR=s.round;C.leads.push({r:t.r,loc:t.loc});log(s,'cop','Bill says they were at '+nm(t.loc)+' in round '+t.r+'.');log(s,'bill','You sold the cop a lead. (+$2k)');return null}
+  if(a.t==='cmove'){if(!copTargets(s).includes(a.to))return'Can’t reach that.';C.loc=a.to;if(f.loc===C.loc){encounter(s);if(s.status!=='play')return null}else if(s.clues.some(c=>c.loc===a.to&&c.r>=s.round-2)){C.heat++;log(s,'all','Cold trail at '+nm(a.to)+'. The cop is taking it personally. (heat '+C.heat+')')}else log(s,'all','The cop drove to '+nm(a.to)+'.');advance(s);return null}
+  if(a.t==='rb'){if(rbAvail(s)<1)return'No roadblocks yet.';if(a.to==='bridge'||!N[a.to])return'Not there.';C.rb={loc:a.to,until:s.round+3};C.rbUsed++;log(s,'all','Roadblock set up at '+nm(a.to)+' for three rounds.');advance(s);return null}
+  if(a.t==='wait'){log(s,'all','The cop waited at '+nm(C.loc)+'.');advance(s);return null}
+ }
+ return'Not available now.'}
+
+function bot(s){const f=s.fug,C=s.cop,J=s.jan,B=s.bill;
+ if(s.phase==='fug'){if(f.loc==='bridge'&&f.cash>=NEED)return{t:'escape'};
+  const blk=blocked(s);blk.add(C.loc);const cd=dist(f.loc,C.loc);
+  if(B.loc===f.loc){if(!f.gun&&f.cash>=6)return{t:'buy',item:'gun'};if(f.gas<=2&&f.cash>=1&&f.cash<NEED+1)return{t:'buy',item:'gas'}}
+  if(f.cash>=NEED&&f.gas>=1){const p=path(f.loc,'bridge',blk);if(p&&p.length>1){if(f.gas>=2&&p.length>2&&cd<=2&&wheelTargets(s).includes(p[2]))return{t:'wheel',to:p[2]};return{t:'drive',to:p[1]}}}
+  if(DEAL.has(f.loc)&&f.cash<NEED&&cd>=2)return{t:'deal'};
+  if(GAS.has(f.loc)&&f.gas<=2&&f.cash>=1&&f.cash<NEED)return{t:'fill'};
+  if(f.gas>=1){if(cd<=1){const opts=driveTargets(s).filter(n=>n!==C.loc).sort((a,b)=>dist(b,C.loc)-dist(a,C.loc));if(opts[0])return{t:'drive',to:opts[0]}}
+   let best=null;for(const d of(f.gas<=1?GAS:DEAL)){if(d===f.loc)continue;const p=path(f.loc,d,blk);if(p&&(!best||p.length<best.length))best=p}if(best)return{t:'drive',to:best[1]}}
+  return{t:'lie'}}
+ if(s.phase==='jan'){const k=J.knows,fresh=k&&k.r>=s.round-1,L=J.loyalty;
+  if(!J.gunUsed&&((L==='lover'&&dist(f.loc,C.loc)<=1)||(L==='brother'&&s.round>=9)||(L==='herself'&&f.cash>=6)))return{t:'gun'};
+  if(!fresh)return{t:'call'};
+  if(L==='brother')return{t:'tip',to:k.loc};
+  if(L==='lover'){if(s.round%2)return{t:'cover'};const far=Object.keys(N).filter(n=>n!=='bridge'&&dist(n,k.loc)>=3);return{t:'tip',to:far[rnd(far.length)]||'hoboken'}}
+  return{t:'tip',to:Math.random()<.5?k.loc:Object.keys(N)[rnd(13)]}}
+ if(s.phase==='bill'){if(B.cash>=2&&Math.random()<.15){const d=[...DEAL];return{t:'rumor',to:d[rnd(d.length)]}}
+  if(Math.random()<.6){const p=path(B.loc,f.loc);if(p&&p.length>1)return{t:'bmove',to:p[1]}}const o=[B.loc,...ADJ[B.loc]];return{t:'bmove',to:o[rnd(o.length)]}}
+ if(s.phase==='cop'){const info=[...s.clues,...C.tips,...C.leads].sort((a,b)=>b.r-a.r);let best=info[0];
+  if((!best||best.r<s.round-2)&&C.cash>=2&&C.leadR!==s.round&&f.trail.some(x=>x.r<s.round))return{t:'lead'};
+  let target=best&&best.r>=s.round-3?best.loc:(s.round%2?'camden':'pines');if(target==='bridge')target='camden';
+  if(rbAvail(s)>0&&!C.rb){const ap=['camden','pines'].sort((a,b)=>dist(b,C.loc)-dist(a,C.loc));return{t:'rb',to:ap[0]}}
+  if(C.loc===target)target=target==='camden'?'pines':'camden';
+  const ts=copTargets(s).sort((a,b)=>dist(a,target)-dist(b,target));return ts[0]?{t:'cmove',to:ts[0]}:{t:'wait'}}
+ return null}
+
+let S=null,mode=null,solo=false,me=null,db=null,userCap=null,ref=null,unsub=null,code=null,busy=false,err='',names={},lastChange=Date.now(),screen='home',soloRole='fug',loadNote='';
+const app=document.getElementById('app');
+const myRoles=s=>s?ROLES.filter(r=>s.seats[r]===me):[];
+const isFug=s=>myRoles(s).some(r=>r==='tweeter'||r==='monkey');
+function myTurn(s){if(!s||s.status!=='play')return false;const m=myRoles(s);return s.phase==='fug'?isFug(s):m.includes(s.phase)}
+function canSee(s,to){if(to==='all'||s.status==='over')return true;const m=myRoles(s);if(to==='fug')return isFug(s);return m.includes(to)}
+
+async function commit(fn){err='';
+ if(solo){const s=structuredClone(S);const e=fn(s);if(e){err=e;render();return}s.rev++;S=s;lastChange=Date.now();render();kick();return}
+ if(!ref)return;for(let i=0;i<8;i++){try{const l=await ref.acquire({holder:me,ttlMs:4000});if(!l.acquired){await new Promise(r=>setTimeout(r,250+rnd(250)));continue}const snap=await ref.get();if(!snap.exists){err='Game not found.';render();return}const s=structuredClone(snap.data());const e=fn(s);if(e){err=e;render();return}s.rev=(s.rev||0)+1;await ref.set(s);return}catch(x){err=x&&x.code==='invalid_argument'?'You can’t make moves here. Ask the owner to share the game with you as a Contributor.':'Couldn’t save that move. Try again.';render();return}}
+ err='Busy, try again.';render()}
+
+function kick(){if(!S||S.status!=='play'||busy||!isBotPhase(S))return;const driver=solo||S.host===me||Date.now()-lastChange>9000;if(!driver){setTimeout(kick,3000);return}busy=true;setTimeout(async()=>{await commit(s=>{if(!isBotPhase(s))return null;const ph=s.phase,r=s.round;for(let g=0;g<4&&s.status==='play'&&s.phase===ph&&s.round===r;g++){const a=bot(s);if(!a||act(s,a)){advance(s);break}}return null});busy=false;kick()},solo?800:1200)}
+
+function startSolo(){me='me';solo=true;const seats={tweeter:'bot',monkey:'bot',cop:'bot',jan:'bot',bill:'bot'};if(soloRole==='fug'){seats.tweeter='me';seats.monkey='me'}else seats[soloRole]='me';S=newGame(seats,'me');S.status='play';screen='game';mode=null;render();kick()}
+
+async function openGame(c){code=c;try{localStorage.setItem('jg-code',c)}catch(e){}ref=db.doc('games/'+c);if(unsub)unsub();loadNote='Connecting…';const t=setTimeout(()=>{loadNote='Can’t reach the game yet. Check your connection.';render()},10000);
+ unsub=ref.onSnapshot(snap=>{clearTimeout(t);loadNote='';if(!snap.exists){S=null;err='No game with code '+c+'.';screen='home';render();return}const d=snap.data();if(!S||d.rev!==S.rev)lastChange=Date.now();S=d;screen=S.status==='lobby'?'lobby':'game';resolveNames();render();kick()},e=>{clearTimeout(t);loadNote='';err='Lost the connection to this game.';render()});screen='lobby';render()}
+async function createGame(){if(!db)return;const c=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[rnd(23)]).join('');const seats={tweeter:me,monkey:'bot',cop:'bot',jan:'bot',bill:'bot'};try{await db.doc('games/'+c).set(newGame(seats,me))}catch(x){err='Couldn’t create a game. You may need Contributor access.';render();return}solo=false;openGame(c)}
+async function resolveNames(){if(!userCap||!S)return;const ids=[...new Set(ROLES.map(r=>S.seats[r]).filter(x=>x&&x!=='bot'&&!(x in names)))];if(!ids.length)return;try{const ps=await userCap.profiles(ids);for(const id of ids)names[id]=(ps[id]&&ps[id].name)||'A player';render()}catch(e){}}
+const who=id=>id==='bot'?'Bot':id===me?'You':(names[id]||'A player');
+
+function mapSVG(s){const f=s.fug,C=s.cop,B=s.bill,J=s.jan,see=isFug(s)||s.status==='over',targets=new Set(targetList(s));let h='';
+ for(const e of E){const[a,b]=e.split('-');h+=`<line x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}" stroke="var(--road)" stroke-width="5" stroke-linecap="round"/>`}
+ const recent=s.clues.filter(c=>c.r>=s.round-2);
+ for(const k in N){const[x,y,l]=N[k],T=targets.has(k);
+  if(recent.some(c=>c.loc===k))h+=`<circle cx="${x}" cy="${y}" r="21" fill="none" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 4"/>`;
+  if(T)h+=`<circle class="pulse" cx="${x}" cy="${y}" r="19" fill="var(--acc)" opacity=".25"/>`;
+  h+=`<circle cx="${x}" cy="${y}" r="13" fill="var(--card)" stroke="${k==='bridge'?'var(--acc)':'var(--ink)'}" stroke-width="${k==='bridge'?4:2}"/>`;
+  const tag=(DEAL.has(k)?'$':'')+(GAS.has(k)?'G':'');if(tag)h+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">${tag}</text>`;
+  h+=`<text x="${x}" y="${y+29}" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">${esc(l)}</text>`;
+  if(C.rb&&C.rb.loc===k)h+=`<rect x="${x-17}" y="${y-4}" width="34" height="8" fill="var(--cop)"/>`}
+ const tok=(k,dx,fill,txt,shape)=>{const x=N[k][0]+dx,y=N[k][1]-26;return shape==='d'?`<path d="M${x} ${y-10}L${x+10} ${y}L${x} ${y+10}L${x-10} ${y}Z" fill="${fill}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--card)">${txt}</text>`:shape==='c'?`<circle cx="${x}" cy="${y}" r="10" fill="${fill}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--card)">${txt}</text>`:`<rect x="${x-13}" y="${y-9}" width="26" height="18" rx="3" fill="${fill}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="600" fill="var(--card)">${txt}</text>`};
+ if(myRoles(s).includes('jan')&&J.knows&&!see)h+=tok(J.knows.loc,-22,'var(--jan)','J'+J.knows.r,'r');
+ if(myRoles(s).includes('cop'))for(const t of C.tips.slice(-2))h+=`<text x="${N[t.loc][0]}" y="${N[t.loc][1]+44}" text-anchor="middle" font-size="11" fill="var(--jan)">tip r${t.r}</text>`;
+ h+=tok(B.loc,0,'var(--bill)','B','d');h+=tok(C.loc,22,'var(--cop)','C','c');if(see)h+=tok(f.loc,-22,'var(--acc)','T&M','r');
+ for(const k in N){const[x,y,l]=N[k];h+=`<circle cx="${x}" cy="${y}" r="24" fill="transparent" data-node="${k}" role="button" tabindex="${targets.has(k)?0:-1}" aria-label="${esc(l)}${targets.has(k)?' (choose)':''}" style="cursor:${targets.has(k)?'pointer':'default'}"/>`}
+ return`<svg viewBox="0 0 360 500" role="img" aria-label="Map of New Jersey roads">${h}</svg>`}
+
+function targetList(s){if(!myTurn(s)||!mode)return[];if(mode==='drive')return driveTargets(s);if(mode==='wheel')return wheelTargets(s);if(mode==='tip'||mode==='rumor')return Object.keys(N);if(mode==='rb')return Object.keys(N).filter(k=>k!=='bridge');if(mode==='cmove')return copTargets(s);if(mode==='bmove')return[s.bill.loc,...ADJ[s.bill.loc]];return[]}
+
+function roleCard(s){const m=myRoles(s);if(!m.length)return'<div class="card"><p>You’re watching this game.</p></div>';let h='';const f=s.fug,C=s.cop,J=s.jan,B=s.bill;
+ if(isFug(s)){const both=m.includes('tweeter')&&m.includes('monkey');h+=`<div class="card"><h2>${both?'Tweeter &amp; the Monkey Man':esc(RN[m.find(r=>r==='tweeter'||r==='monkey')])}</h2><p class="small mute">Get $${NEED}k and reach the River bridge. Your car moves in secret.</p><div class="stats"><div class="stat">Gas<b>${f.gas}/6</b></div><div class="stat">Cash<b>$${f.cash}k</b></div><div class="stat">Plates<b>${f.plates}</b></div><div class="stat">Gun<b>${f.gun?'Yes':'No'}</b></div></div></div>`}
+ if(m.includes('cop'))h+=`<div class="card"><h2>The undercover cop</h2><p class="small mute">Corner them before round ${MAXR}. You can’t enter the River bridge.</p><div class="stats"><div class="stat">Heat<b>${C.heat}</b></div><div class="stat">Budget<b>$${C.cash}k</b></div><div class="stat">Roadblocks<b>${Math.max(0,rbAvail(s))}</b></div></div></div>`;
+ if(m.includes('jan'))h+=`<div class="card"><h2>Jan</h2><p class="small"><b>Secret loyalty:</b> ${esc(LOY[J.loyalty])}. ${J.loyalty==='herself'?'You win if you end with $5k.':'You win if they win.'}</p><div class="stats"><div class="stat">Cash<b>$${J.cash}k</b></div><div class="stat">Gun<b>${J.gunUsed?'Used':'Ready'}</b></div></div></div>`;
+ if(m.includes('bill'))h+=`<div class="card"><h2>Bill</h2><p class="small mute">Racketeer. End with $7k to win, whoever else does.</p><div class="stats"><div class="stat">Cash<b>$${B.cash}k</b></div></div></div>`;
+ return h}
+
+function actions(s){if(s.status!=='play')return'';if(!myTurn(s)){const ph=s.phase==='fug'?'Tweeter and the Monkey Man':RN[s.phase];return`<p class="turn" style="background:var(--card);color:var(--ink);border:2px solid var(--ink)">Waiting: ${esc(ph)}${isBotPhase(s)?' (bot)':''} ${s.phase==='fug'&&!isFug(s)?'are driving in secret…':'is moving…'}</p>`}
+ const f=s.fug,b=(t,l,dis,cls)=>`<button class="btn ${cls||''} ${mode===t?'on':''}" data-act="${t}" ${dis?'disabled':''}>${l}</button>`;let h='<p class="turn">Your move</p><div class="card"><div class="row">';const m=myRoles(s);
+ if(s.phase==='fug'){const twk=m.includes('tweeter')||s.seats.tweeter==='bot';h+=b('drive','Drive (1 gas)',f.gas<1)+b('wheel','Tweeter floors it (2 gas, 2 spaces)',f.gas<2||!twk)+b('deal','Make a deal',!DEAL.has(f.loc))+b('fill','Fill up',!GAS.has(f.loc)||f.gas>=6||f.cash<1)+b('lie','Lie low');
+  if(s.bill.loc===f.loc)h+=b('buy:gas','Bill: 2 gas $1k',f.cash<1||f.gas>=6)+b('buy:plates','Bill: fake plates $2k',f.cash<2)+b('buy:gun','Bill: gun $3k',f.cash<3||f.gun);
+  if(f.loc==='bridge'){h+=b('escape','Escape over the bridge',f.cash<NEED,'pri');if(m.includes('monkey')&&s.seats.tweeter!==s.seats.monkey)h+=b('betray','Use Tweeter as a shield',f.cash<SOLO_NEED)}}
+ if(s.phase==='jan')h+=b('call','Secret call')+b('tip','Tip your brother (+$1k)')+b('cover','Cover their next deal')+b('gun','Take the gun from the drawer',s.jan.gunUsed)+b('quiet','Keep quiet');
+ if(s.phase==='bill')h+=b('bmove','Move or stay')+b('rumor','Plant a rumor ($1k)',s.bill.cash<1);
+ if(s.phase==='cop')h+=b('cmove',s.cop.heat>=4?'Drive (up to 2)':'Drive')+b('rb','Roadblock',rbAvail(s)<1)+b('lead','Buy a lead from Bill ($2k)',s.cop.cash<2||s.cop.leadR===s.round)+b('wait','Wait');
+ h+='</div>';if(mode&&targetList(s).length)h+='<p class="small" style="margin:10px 0 0">Tap a highlighted place on the map.</p>';return h+'</div>'}
+
+function render(){let h='<h1>Tweeter and the <em>Monkey Man</em></h1>';
+ if(err)h+=`<p class="card small" role="alert" style="border-color:var(--acc)">${esc(err)}</p>`;
+ if(screen==='home'){h+=`<p>A Jersey getaway game for one player. Pick a side; bots play everyone else.</p>
+  <div class="card"><h2>Solo</h2><p class="small mute">Play on this phone against bots. No sign-in needed.</p><div class="row" role="group" aria-label="Your role">${['fug','cop','jan','bill'].map(r=>`<button class="btn ${soloRole===r?'on':''}" data-solo="${r}">${r==='fug'?'Tweeter &amp; Monkey Man':esc(RN[r].replace('The undercover cop','The cop'))}</button>`).join('')}</div><p></p><button class="btn pri" data-act="startsolo">Start solo game</button></div>`+rules()}
+ else if(screen==='lobby'&&S){h+=`<div class="card"><div class="bar"><h2 style="margin:0">Game ${esc(code)}</h2><span class="chip">Lobby</span></div><p class="small mute">Friends open this page and join with code <b>${esc(code)}</b>. Take a seat; empty seats are bots.</p>${ROLES.map(r=>`<div class="seat"><div><b>${esc(RN[r])}</b><br><span class="small mute">${esc(ROLE_BLURB[r])}</span><br><span class="small">${esc(who(S.seats[r]))}</span></div>${S.seats[r]===me?`<button class="btn" data-seat="${r}" data-leave="1">Leave</button>`:S.seats[r]==='bot'?`<button class="btn" data-seat="${r}">Take</button>`:''}</div>`).join('')}<p></p>${S.host===me?'<button class="btn pri" data-act="start">Start game</button>':'<p class="small mute">Waiting for the host to start…</p>'} <button class="btn" data-act="home">Back</button></div>`+rules()}
+ else if(screen==='game'&&S){const s=S;h+=`<div class="bar"><span class="chip">Round ${Math.min(s.round,MAXR)}/${MAXR}</span><span>${solo?'Solo':'Game '+esc(code)}</span><button class="btn" data-act="home">Menu</button></div>`;
+  if(s.status==='over'){const won=myRoles(s).filter(r=>s.result.winners.includes(r));h+=`<div class="card end"><h2>${won.length?'You win':'Game over'}</h2><p>${esc(s.result.text)}</p><p class="small"><b>Winners:</b> ${s.result.winners.map(r=>esc(RN[r])).join(', ')}.</p><p class="small mute">Jan was loyal to ${esc(LOY[s.jan.loyalty].replace('Your brother, the cop','her brother'))}. Bill ended with $${s.bill.cash}k, Jan with $${s.jan.cash}k.</p>${solo?'<button class="btn pri" data-act="startsolo">Play again</button>':''}</div>`}
+  h+=actions(s)+roleCard(s)+`<div class="map">${mapSVG(s)}<div class="legend"><span>T&amp;M fugitives</span><span>C cop</span><span>B Bill</span><span>$ deals</span><span>G gas</span><span>dashed ring: recent sighting</span></div></div>`;
+  const L=s.log.filter(e=>canSee(s,e.to)).slice(-14).reverse();h+=`<div class="card"><h2>Case file</h2><ul class="log">${L.map(e=>`<li><span class="r">R${e.r}</span>${esc(e.m)}</li>`).join('')}</ul></div>`+rules()}
+ else h+=`<p class="mute">${esc(loadNote||'Loading…')}</p>`;
+ app.innerHTML=h}
+
+function rules(){return`<details class="card"><summary>How to play</summary><p class="small"><b>Order each round:</b> fugitives, Jan, Bill, cop. Fifteen rounds.</p><p class="small"><b>Fugitives</b> (one car) start at the Old factory with $2k and 4 gas. Drive 1 space for 1 gas, or Tweeter floors it 2 spaces for 2 gas (1 in 6 chance of a crash that costs $2k and leaves a clue). Deals at $ spaces earn $2–4k but leave a sighting unless you have fake plates or Jan covers. Fill up at G spaces, $1k a gas. Buy from Bill when you share a space. Reach the River bridge with $${NEED}k to escape together, or the Monkey Man can use Tweeter as a shield with $${SOLO_NEED}k and win alone. Out of gas away from a station leaves a clue every round.</p><p class="small"><b>The cop</b> starts in Hoboken, sees only clues, tips and leads, and can’t enter the bridge. Land on the fugitives to win, unless they have a gun: then he’s tied to a tree and loses a turn. A cold trail (a recent sighting with nobody there) raises heat. Heat 2 and 4 each earn a three-round roadblock; heat 4 lets him drive 2 spaces. Leads from Bill cost $2k and show where they were last round.</p><p class="small"><b>Jan</b> is secretly loyal to her brother, the Monkey Man, or herself. Each turn: a secret call (learn where they are), a tip to her brother (true or not, +$1k), cover their next deal, or once a game take the gun from the drawer, which reveals her loyalty and hits the side she’s against. She wins with her side, or with $5k if she’s for herself.</p><p class="small"><b>Bill</b> moves one space or stays, sells to whoever passes, and can plant a fake sighting for $1k. He wins with $7k, whoever else wins.</p></details>`}
+
+app.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-node],[data-solo],[data-seat]');if(!t)return;
+ if(t.dataset.solo){soloRole=t.dataset.solo;render();return}
+ if(t.dataset.seat){const r=t.dataset.seat,leave=t.dataset.leave;commit(s=>{if(s.status!=='lobby')return'The game has started.';if(leave){if(s.seats[r]===me)s.seats[r]='bot';return null}if(s.seats[r]!=='bot')return'Seat taken.';s.seats[r]=me;return null});return}
+ if(t.dataset.node){if(!mode)return;const k=t.dataset.node;if(!targetList(S).includes(k))return;const a={t:mode,to:k};mode=null;commit(s=>myTurn(s)?act(s,a):'Not your turn.');return}
+ const a=t.dataset.act;
+ if(a==='startsolo'){startSolo();return}if(a==='create'){createGame();return}
+ if(a==='home'){if(unsub){unsub();unsub=null}ref=null;S=null;solo=false;screen='home';mode=null;err='';render();return}
+ if(a==='start'){commit(s=>{if(s.host!==me)return'Only the host can start.';s.status='play';return null});return}
+ if(['drive','wheel','tip','rumor','rb','cmove','bmove'].includes(a)){mode=mode===a?null:a;render();return}
+ if(a.startsWith('buy:')){commit(s=>myTurn(s)?act(s,{t:'buy',item:a.slice(4)}):'Not your turn.');return}
+ mode=null;commit(s=>myTurn(s)?act(s,{t:a}):'Not your turn.')});
+app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.node){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+app.addEventListener('submit',e=>{e.preventDefault();const v=(document.getElementById('codein').value||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(v.length!==4){err='Codes are 4 letters.';render();return}err='';solo=false;openGame(v)});
+setInterval(()=>{if(S&&!solo&&S.status==='play'&&isBotPhase(S))kick()},4000);
+
+render();
+(async()=>{loadNote='Checking sign-in…';render();try{const [d,u]=await Promise.all([window.claude?claude.use('db'):null,window.claude?claude.use('user'):null]);db=d;userCap=u;if(u){me=await u.id()}if(!me)db=null}catch(e){db=null}loadNote='';
+ if(db&&screen==='home'){try{const c=localStorage.getItem('jg-code');if(c&&!code)code=c}catch(e){}}render()})();
+}
+</script>
+</body>
+</html>
