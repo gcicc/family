@@ -111,10 +111,12 @@ def main() -> None:
     ap.add_argument("--project", required=True, help="Cloudflare Pages project name (host = <project>.pages.dev)")
     ap.add_argument("--dir", required=True, type=Path, help="static folder to publish")
     ap.add_argument("--build", action="store_true", help="build and check limits only (no network)")
+    ap.add_argument("--host", help="the project's pages.dev host when Cloudflare added a suffix "
+                    "(e.g. family-tree-8fn.pages.dev); default <project>.pages.dev")
     ap.add_argument("--gate", choices=("access", "password"), default="access",
                     help="access: email allow-list (default); password: the shared family password")
     a = ap.parse_args()
-    host = f"{a.project}.pages.dev"
+    host = a.host or f"{a.project}.pages.dev"
     pw = a.gate == "password"
     dist = build(a.dir.resolve(), a.project, password=pw)
     if a.build:

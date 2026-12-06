@@ -12,6 +12,15 @@
       "note": "Cloudflare Pages behind the shared family password (2026-11-29); source repo stays private. Deploy: gated_deploy.py --gate password."
     },
     {
+      "id": "family-tree",
+      "name": "Our Family",
+      "url": "https://family-tree-8fn.pages.dev/",
+      "purpose": "Pick your name and see how everyone in the family is related to you",
+      "live": true,
+      "gated": true,
+      "note": "Cloudflare Pages behind the shared family password (2026-12-05). Source: 01-Active-Projects/family-tree (python site/build.py). Deploy: gated_deploy.py --project family-tree --host family-tree-8fn.pages.dev --dir <family-tree>/site/dist --gate password."
+    },
+    {
       "id": "foxy-females",
       "name": "Uncle Frankie's FOXy Females",
       "url": "https://gcicc.github.io/foxy-females/",

@@ -17,7 +17,7 @@ Tool: `gated_deploy.py`, beside this file. It refuses to upload until the hostna
 
 | Gate | Sites | Who gets in | Tool |
 |---|---|---|---|
-| **Shared family password** (2026-11-29) | Bristol (`bristol-family`), dads80th (`dads80th`) | Anyone given the one family password | `password_worker.js` shipped as `_worker.js`; `gated_deploy.py --gate password` (Bristol: its own `scripts/deploy.py`) |
+| **Shared family password** (2026-11-29) | Bristol (`bristol-family`), dads80th (`dads80th`), Our Family tree (`family-tree`, host `family-tree-8fn.pages.dev`, 2026-12-05) | Anyone given the one family password | `password_worker.js` shipped as `_worker.js`; `gated_deploy.py --gate password` (Bristol: its own `scripts/deploy.py`) |
 | **Access email allow-list** | AJ's Shell, Ellie's hub | Named addresses, emailed one-time PIN | Steps below; `gated_deploy.py` default |
 
 Password sites: create the project (step 2 below, same trap), then Greg sets the secret in his
@@ -48,7 +48,7 @@ without the worker and are open once nothing else covers their URLs.
    - Public hostname: blank subdomain, domain `<project>.pages.dev`. Add a second hostname `*.<project>.pages.dev` so per-deployment URLs are covered too.
    - Policy: Allow, Include -> Emails, with the allow-list above.
    - The team domain is `withered-haze-60c2.cloudflareaccess.com`. Changes propagate in about a minute.
-4. **Deploy.** `python gated_deploy.py --project <project> --dir <site folder>`. It checks the gate, uploads, then checks the per-deployment URL is gated.
+4. **Deploy.** `python gated_deploy.py --project <project> --dir <site folder>` (add `--host <name>-xxx.pages.dev` if Cloudflare suffixed the name, as it did for `family-tree`). It checks the gate, uploads, then checks the per-deployment URL is gated.
 5. Open the link in a private window. Expect the Cloudflare login page, not the site.
 6. Add the site to `family.json` with `"gated": true`, so the family bar marks it "(sign-in)".
 
