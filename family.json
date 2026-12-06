@@ -21,6 +21,15 @@
       "note": "Cloudflare Pages behind the shared family password (2026-12-05). Source: 01-Active-Projects/family-tree (python site/build.py). Deploy: gated_deploy.py --project family-tree --host family-tree-8fn.pages.dev --dir <family-tree>/site/dist --gate password."
     },
     {
+      "id": "family-casino",
+      "name": "Cicconetti Casino & Senior Savings Club",
+      "url": "https://gcicc.github.io/family-casino/",
+      "purpose": "Slot machines, local senior deals, and scam warnings for Mom and Dad",
+      "live": true,
+      "gated": false,
+      "note": "GitHub Pages, repo gcicc/family-casino (public; Greg chose to keep the name, 2026-12-06). Source: 01-Active-Projects/family-casino (python src/build.py), then push site/."
+    },
+    {
       "id": "foxy-females",
       "name": "Uncle Frankie's FOXy Females",
       "url": "https://gcicc.github.io/foxy-females/",
