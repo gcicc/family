@@ -6,7 +6,7 @@
 docs/ is what the gcicc/family Pages repo serves: family-nav.js (registry inlined),
 index.html (a plain list of the sites) and, if family.json has an "author" block,
 docs/<slug>/index.html: the "More from the author" page, the one stable address every
-card and booklet links to. Items with an empty url are held back. If author.sections has a
+card and booklet links to; it carries the Family Shelf bar. Items with an empty url are held back. If author.sections has a
 "telemetrx" key, every live site in ../suite-nav/suite.json is added there as a tile.
 If family.json has a "bristol_preview" block with an access_email, src/bristol/ (the public
 "virtual multi-generational living" brochure for the gated Bristol model) is copied to
@@ -165,7 +165,8 @@ def build_author(reg: dict, home: str) -> tuple[int, list[str]]:
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{html.escape(page["title"])}</title>
-<style>{AUTHOR_CSS}</style></head>
+<style>{AUTHOR_CSS}</style>
+<script src="{html.escape(home.rstrip("/"))}/family-nav.js" data-site="{html.escape(page["slug"])}" defer></script></head>
 <body><main>
 <h1>{html.escape(page["title"])}</h1>
 <section class="bio">{bio}</section>
