@@ -22,12 +22,12 @@
     },
     {
       "id": "family-casino",
-      "name": "Cicconetti Casino & Senior Savings Club",
+      "name": "The Grand: A Multi-Generational Family Guide",
       "url": "https://gcicc.github.io/family-casino/",
-      "purpose": "Slot machines, local senior deals, and scam warnings for Mom and Dad, plus Adulting 101 for the kids",
+      "purpose": "Senior deals, home help, scam warnings, Adulting 101, and a play-money casino",
       "live": true,
       "gated": false,
-      "note": "GitHub Pages, repo gcicc/family-casino (public; Greg chose to keep the name, 2026-12-06). Source: 02-Maintain/family-casino (python src/build.py), then push site/."
+      "note": "GitHub Pages, repo gcicc/family-casino (public; renamed without the surname, 2026-12-07). Source: 02-Maintain/family-casino (python src/build.py), then push site/."
     },
     {
       "id": "foxy-females",
