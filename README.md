@@ -26,7 +26,7 @@ chrome never lists family sites. Keystone reaches the bar through suite.json, no
 | bristol | **no** | yes, marked "(sign-in)" | Fullscreen 3D world; a bar would interfere. Behind the shared family password. |
 | dads80th | yes (top strip) | yes, marked "(sign-in)" | Cloudflare Pages `dads80th.pages.dev` behind the shared family password; source repo private. |
 | family-tree | yes | yes, marked "(sign-in)" | Cloudflare Pages `family-tree-8fn.pages.dev` behind the shared family password; built by `01-Active-Projects/family-tree/site/build.py` |
-| family-casino | yes | yes | GitHub Pages `gcicc.github.io/family-casino/` (public); built by `01-Active-Projects/family-casino/src/build.py` |
+| family-casino | yes | yes | GitHub Pages `gcicc.github.io/family-casino/` (public); built by `02-Maintain/family-casino/src/build.py` |
 | breath-and-elements | yes | yes | `02-Maintain/breath-and-elements/index.html` |
 | yoga | yes, with top strip | yes | `02-Maintain/yoga/yoga.qmd`, `include-in-header` |
 | astrology | yes, with top strip | yes | `02-Maintain/astrology/styles/header.html` |
