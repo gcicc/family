@@ -33,6 +33,7 @@ chrome never lists family sites. Keystone reaches the bar through suite.json, no
 | where-math-goes | yes | yes | `04-Personal/Family/Richie/build.py` writes `site/index.html` |
 | vesper-9000 | yes | yes | `04-Personal/Family/Jessie/vesper-9000/site/index.html` (hand-written, no build) |
 | jersey-getaway | yes | yes | `src/jersey-getaway/index.html` (hand-written), copied to `docs/jersey-getaway/` by `build.py` |
+| falling-notes | yes | yes | `01-Active-Projects/music-appreciation/falling-notes/build.py --public` writes `src/falling-notes/` (licks and generated arrangements only), copied to `docs/falling-notes/` by `build.py` |
 
 ## Add a site
 
