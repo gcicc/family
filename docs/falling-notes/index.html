@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Falling notes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1f28">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Falling notes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css"><script src="https://gcicc.github.io/family/family-nav.js" data-site="falling-notes" defer></script></head><body>
+<div id="bar">
+ <div id="top">
+  <select id="song" aria-label="Song"></select>
+  <button id="play">▶ Play</button><button id="restart" aria-label="Restart">⏮<span class="lbl"> Restart</span></button>
+  <label class="tempo">Tempo <input type="range" id="tempo" min="25" max="150" value="100"><span id="tempoV">100%</span> <span id="bpmV"></span></label>
+  <span id="info">Bar –</span>
+  <button id="moreBtn" aria-expanded="false" aria-controls="more">⚙ More</button>
+ </div>
+ <div id="tip" hidden></div>
+ <div id="more">
+  <label>Volume <input type="range" id="vol" min="0" max="100" value="70"></label>
+  <label class="R"><input type="checkbox" id="showR" checked>Show R</label>
+  <label class="R"><input type="checkbox" id="muteR">Mute R</label>
+  <label class="L"><input type="checkbox" id="showL" checked>Show L</label>
+  <label class="L"><input type="checkbox" id="muteL">Mute L</label>
+  <label><input type="checkbox" id="loop" checked>Loop</label>
+  <label>bars <input type="number" id="from" min="1" value="1" inputmode="numeric"> to <input type="number" id="to" min="1" value="1" inputmode="numeric"></label>
+  <button id="allbars">All bars</button>
+  <label><input type="checkbox" id="countin" checked>Count-in</label>
+  <label><input type="checkbox" id="fit" checked>Fit keys to song</label>
+  <label><input type="checkbox" id="showChords" checked>Show chords</label>
+  <label><input type="checkbox" id="showNames" checked>Note names</label>
+  <label>Colour by <select id="colorBy"><option value="hand">hand</option><option value="harmony">harmony</option></select></label>
+  <span id="legend" hidden><b style="color:#3ccf7e">■ chord tone</b> &nbsp;<b style="color:#f2c94c">■ tension (9/11/13)</b> &nbsp;<b style="color:#ff5fa2">■ passing / outside the chord</b></span>
+  <p class="note">Tap the piano to play/pause; swipe it left/right for previous/next bar. iPhone: if there is no sound, flip the ring/silent switch off silent.</p>
+ </div>
+</div>
+<div id="stage"><canvas id="cv"></canvas>
+ <div id="hint" hidden><span>Turn your phone sideways for the best view.</span><button id="hintX" aria-label="Dismiss">✕</button></div>
+</div>
+<script src="songs.js"></script><script src="app.js"></script>
+</body></html>
